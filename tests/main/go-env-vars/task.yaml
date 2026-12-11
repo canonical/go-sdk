@@ -13,7 +13,10 @@ execute: |
   # from silently downloading a newer toolchain when a project's
   # `go.mod` declares a higher version than the one we shipped.
   workshop exec -- go env GOMODCACHE | MATCH "^/home/workshop/go/pkg/mod$"
-  workshop exec -- go env GOTOOLCHAIN | MATCH "^local$"
+  # GOTOOLCHAIN exists since Go 1.21.
+  if [ "$(workshop exec -- go env GOVERSION | sed -E 's/^go1\.([0-9]+).*/\1/')" -ge 21 ]; then
+    workshop exec -- go env GOTOOLCHAIN | MATCH "^local$"
+  fi
 
 debug: |
   workshop exec -- go env || true

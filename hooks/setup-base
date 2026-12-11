@@ -1,3 +1,7 @@
+# C toolchain for cgo; libc6-dev (the libc headers) is only a Recommends of gcc.
+apt-get update
+apt-get install gcc libc6-dev
+
 cat <<EOF >/etc/profile.d/go.sh
 export PATH="/home/workshop/go/bin:$SDK/bin:\$PATH"
 EOF
@@ -10,4 +14,7 @@ gopls_version=$(cat "$SDK/share/gopls-version")
 sudo -iu workshop -- env GOTOOLCHAIN=auto go install "golang.org/x/tools/gopls@${gopls_version}"
 fi
 
-sudo -iu workshop -- go env -w GOTOOLCHAIN=local
+# GOTOOLCHAIN exists since Go 1.21; older releases report it as empty and reject `go env -w`.
+if [[ -n "$(sudo -iu workshop -- go env GOTOOLCHAIN)" ]]; then
+  sudo -iu workshop -- go env -w GOTOOLCHAIN=local
+fi
