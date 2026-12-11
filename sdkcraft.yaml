@@ -23,14 +23,15 @@ description: |
     `go env -w`) are automatically saved and restored across workshop updates.
 
   The SDK installs the complete official Go distribution from go.dev and a pinned
-  `gopls` version from `golang.org/x/tools/gopls`. Build tools such as `gcc` are
-  **not** included. If your project requires CGo or needs to compile C
-  dependencies, install the necessary toolchain separately.
+  `gopls` version from `golang.org/x/tools/gopls`. It also installs `gcc` and
+  the C library headers from the base image's archive so CGo works out of the
+  box; other C dependencies your project needs must be installed separately.
 
   ## Setup actions
 
   On launch, the SDK:
 
+  - Installs `gcc` and `libc6-dev` for CGo.
   - Adds Go binaries to `PATH` system-wide via `/etc/profile.d/go.sh`.
   - Configures `GOMODCACHE` to point to the persistent mount at
     `~/go/pkg/mod`.
@@ -69,6 +70,8 @@ parts:
     override-build: |
       GO_VERSION=$(cat "$CRAFT_PROJECT_DIR/VERSION")
       GOPLS_VERSION=$(yq -r '."GOPLS_VERSION_GO_'"${GO_VERSION%.*}"'" // ""' <<'EOF'
+      GOPLS_VERSION_GO_1.18: v0.14.2
+      GOPLS_VERSION_GO_1.23: v0.20.0
       GOPLS_VERSION_GO_1.24: v0.21.1
       GOPLS_VERSION_GO_1.25: v0.23.0
       GOPLS_VERSION_GO_1.26: v0.24.0

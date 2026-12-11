@@ -1,0 +1,36 @@
+summary: Build and run a CGo program with the C toolchain installed by setup-base
+
+prepare: |
+  envsubst '${BASE}' <workshop.yaml.in >workshop.yaml
+  workshop launch
+
+restore: |
+  workshop remove || true
+
+execute: |
+  workshop exec -- which gcc
+  workshop exec -- mkdir -p /home/workshop/cgo-app
+  workshop exec -w /home/workshop/cgo-app -- go mod init example.com/cgo-app
+
+  workshop exec -- tee /home/workshop/cgo-app/main.go >/dev/null <<'MAIN'
+  package main
+
+  /*
+  #include <stdio.h>
+  static int add(int a, int b) { return a + b; }
+  */
+  import "C"
+
+  import "fmt"
+
+  func main() {
+  	fmt.Println(C.add(40, 2))
+  }
+  MAIN
+
+  workshop exec -w /home/workshop/cgo-app -- env CGO_ENABLED=1 go build -o /tmp/cgo-app .
+  workshop exec -- /tmp/cgo-app | MATCH "^42$"
+
+debug: |
+  workshop exec -- go env CC CGO_ENABLED || true
+  workshop exec -- dpkg -l gcc libc6-dev || true

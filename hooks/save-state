@@ -1,4 +1,12 @@
+# `go env -changed` exists since Go 1.23; older releases keep `go env -w` settings in $GOENV.
+if ! changed=$(sudo -iu workshop go env -changed 2>/dev/null); then
+  changed=$(sudo -iu workshop sh -c 'cat "$(go env GOENV)" 2>/dev/null' || true)
+fi
 # Remove all single quotes.
 # `go env -w $k=$v` wraps values in double quotes automatically,
 # so passing a value already wrapped in quotes (e.g. "'off'") results in nested quotes and an error.
-sudo -iu workshop go env -changed | sed "s/='\(.*\)'/=\1/" | tee "$SDK_STATE_DIR"/env-vars
+if [[ -n "$changed" ]]; then
+  printf '%s\n' "$changed" | sed "s/='\(.*\)'/=\1/" | tee "$SDK_STATE_DIR"/env-vars
+else
+  : >"$SDK_STATE_DIR"/env-vars
+fi
