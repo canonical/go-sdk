@@ -31,12 +31,24 @@
   "automerge": true,
   "platformAutomerge": true,
   "baseBranchPatterns": [
+    "1.18",
+    "1.23",
     "1.24",
     "1.25",
     "1.26",
     "1.27"
   ],
   "packageRules": [
+    {
+      "matchPackageNames": ["go"],
+      "matchBaseBranches": ["1.18"],
+      "allowedVersions": "/^1\\.18\\./"
+    },
+    {
+      "matchPackageNames": ["go"],
+      "matchBaseBranches": ["1.23"],
+      "allowedVersions": "/^1\\.23\\./"
+    },
     {
       "matchPackageNames": ["go"],
       "matchBaseBranches": ["1.24"],
@@ -58,9 +70,16 @@
       "allowedVersions": "/^1\\.27\\./"
     },
     {
-      "description": "gopls is rebuilt per Go track. Each track updates only its own matrix entry, filtered by constraintsFiltering to gopls releases that still support the track's Go: a gopls whose go.mod go directive is minor D supports Go {D-1, D}, so %goMod is set to N+1 for track 1.N (accept D <= N+1, reject D >= N+2).",
+      "description": "gopls is rebuilt per Go track. Each track updates only its own matrix entry, filtered by constraintsFiltering to gopls releases that still support the track's Go: a gopls whose go.mod go directive is minor D supports Go {D-1, D}, so %goMod is set to N+1 for track 1.N (accept D <= N+1, reject D >= N+2). Track 1.18 has no enabled entry: v0.14.2 is the final gopls supporting Go 1.18, yet later releases still declare go 1.18 in go.mod, so the %goMod filter cannot hold it.",
       "matchPackageNames": ["golang.org/x/tools/gopls"],
       "enabled": false
+    },
+    {
+      "matchPackageNames": ["golang.org/x/tools/gopls"],
+      "matchBaseBranches": ["1.23"],
+      "matchDepTypes": ["1.23"],
+      "constraints": { "%goMod": "1.24" },
+      "enabled": true
     },
     {
       "matchPackageNames": ["golang.org/x/tools/gopls"],
