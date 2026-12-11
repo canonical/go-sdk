@@ -23,7 +23,7 @@ execute: |
   workshop exec -- tee /home/workshop/app/go.mod >/dev/null <<'MOD'
   module example.com/spread-app
 
-  go 1.21
+  go 1.18
 
   require github.com/google/uuid v1.6.0
   MOD
