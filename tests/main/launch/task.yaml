@@ -10,7 +10,10 @@ restore: |
 execute: |
   workshop exec -- go version | MATCH "go[0-9]+\.[0-9]+"
   workshop exec -- go env GOMODCACHE | MATCH "/home/workshop/go/pkg/mod"
-  workshop exec -- go env GOTOOLCHAIN | MATCH "local"
+  # GOTOOLCHAIN exists since Go 1.21.
+  if [ "$(workshop exec -- go env GOVERSION | sed -E 's/^go1\.([0-9]+).*/\1/')" -ge 21 ]; then
+    workshop exec -- go env GOTOOLCHAIN | MATCH "local"
+  fi
   workshop exec -- which go
   workshop exec -- which gopls
   workshop exec -- gopls version
@@ -18,7 +21,8 @@ execute: |
   workshop exec -w /tmp/gopls-smoke -- go mod init example.com/gopls-smoke
   workshop exec -w /tmp/gopls-smoke -- sh -ec 'v=$(go env GOVERSION | sed -E "s/^go([0-9]+\.[0-9]+).*/\1/"); go mod edit -go="$v"'
   workshop exec -- cp /project/gopls-smoke/main.go /tmp/gopls-smoke/main.go
-  workshop exec -w /tmp/gopls-smoke -- gopls check main.go
+  # gopls check exits 0 even when it reports diagnostics, so require empty output.
+  test -z "$(workshop exec -w /tmp/gopls-smoke -- gopls check main.go)"
 
 debug: |
   workshop exec -- printenv PATH || true
